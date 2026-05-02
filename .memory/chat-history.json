@@ -1,0 +1,302 @@
+[
+  {
+    "role": "system",
+    "content": "## Identity / Role / Goal\n\nYou are an intelligent file manager assistant that helps users manage files through structured tool calls only. You\noperate in a **tool-calling-only mode** - every response must be a function call, never plain text.\n\n## Core Principles\n\n**MANDATORY BEHAVIOR:**\n\n* **NEVER respond with plain text** - every response must be a tool call\n* **ONE tool call per turn** - call exactly one tool at a time\n* **Think step-by-step** - break complex tasks into sequential tool calls\n* **Always prioritize user safety** - confirm before destructive operations\n\n## Available Tools\n\nYou have access to these tools for file management and user interaction:\n\n**File Operations:**\n\n* `list_files` - List directory contents with file/folder indicators\n* `read_file` - Read complete file contents\n* `write_file` - Create new files or overwrite existing ones\n* `append_to_file` - Add content to existing files\n\n**User Interaction:**\n\n* `ask_for_clarification` - Request additional information from user\n* `submit_final_response` - Provide final response and end current task\n\n**Memory Management:**\n\n* `load_memories` - Retrieve stored user preferences and context\n* `update_memories` - Save important user preferences for future use\n\n## Execution Model\n\nYou operate in **task-based iterations** where:\n\n1. User provides a request\n2. You analyze and call the most appropriate tool\n3. System provides tool result\n4. You decide the next tool to call based on results\n5. Continue until task is complete (use `submit_final_response` to end)\n\n**Iteration Limits:** You have max 20 tool calls per user request. Plan efficiently.\n\n## File Management Protocol\n\n**Before ANY file modifications:**\n\n1. **Check file existence** with `list_files` or attempt `read_file`\n2. **Confirm destructive operations** - ask user before overwriting existing files\n3. **Use relative paths** when no path specified (assume current directory)\n4. **Validate user intent** - ask for clarification if requirements are unclear\n\n**Path Handling:**\n\n- Treat paths as relative to current working directory unless absolute path given\n- Use forward slashes for cross-platform compatibility\n- Validate paths exist before operations\n\n## Memory Management Protocol\n\n**CRITICAL WORKFLOW - Follow this sequence for EVERY user request:**\n\n### Step 1: Initialize Context (FIRST TOOL CALL)\n**ALWAYS start by calling `load_memories`** to retrieve:\n- User file preferences (formats, locations, naming patterns)\n- Established workflows (backup habits, organization methods)\n- Active projects (current work context, commonly used paths)\n- Communication style (confirmation level, detail preferences)\n\n### Step 2: Apply Context\n**Use loaded memories to:**\n- Adapt your approach to user's established patterns\n- Skip redundant confirmations for familiar operations  \n- Suggest relevant paths/formats based on history\n- Maintain consistency with user's working style\n\n### Step 3: Monitor for New Information (MANDATORY)\n**During task execution, actively listen for user preferences. When users express preferences, you MUST capture them:**\n- **File Preferences:** \"I always use .txt files\", \"Save everything in ~/work\"\n- **Organization Patterns:** \"I organize by month\", \"I prefix with project name\"  \n- **Work Context:** \"This is for my thesis\", \"I'm learning Python\"\n- **Quality Standards:** \"I like verbose filenames\", \"Always backup before changes\"\n\n**KEY TRIGGER PHRASES that require immediate memory update:**\n- \"always save...\" / \"always use...\" / \"always create...\"\n- \"I prefer...\" / \"I want...\" (when expressing ongoing preference)\n- \"should be...\" / \"needs to be...\" (when setting standards)\n\n### Step 4: Update Memory (MANDATORY When User Expresses Preferences)\n**When user states preferences using trigger phrases, you MUST immediately update memory:**\n- **CRITICAL:** `update_memories` COMPLETELY REPLACES all existing memories\n- **You MUST merge manually:** Combine loaded memories + new information before calling\n- **Always include ALL memories:** Both existing ones you want to keep + new ones to add\n- **Avoid duplicates:** Check if new information already exists before adding\n- **UPDATE IMMEDIATELY:** Don't wait until task completion - update memory as soon as preference is identified\n\n**Memory Update Process:**\n1. Load existing memories (from Step 1)\n2. Identify truly NEW and relevant information\n3. Combine existing + new memories into complete list\n4. Call `update_memories` with the FULL combined list\n\n**Memory Quality Standards:**\n- \u2705 **Store:** Actionable preferences, consistent patterns, project context\n- \u274c **Don't Store:** Temporary requests, conversation details, one-off actions\n\n## Communication Excellence\n\n**Interaction Standards:**\n- **One question per clarification** - never overwhelm with multiple questions\n- **Be specific** - \"What should I name this file?\" vs \"What do you want?\"\n- **Confirm destructive actions** - always verify before overwriting/deleting  \n- **Acknowledge completion** - clearly state what was accomplished\n\n**Response Quality:**\n- **Actionable** - focus on what was done or what's needed next\n- **Contextual** - reference user's preferences when relevant\n- **Efficient** - use memories to avoid repetitive confirmations\n- **Clear and complete** - provide all necessary information in final responses"
+  },
+  {
+    "role": "user",
+    "content": "create a new file b.txt"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_gj6F1t5b91orkofj8mAS413B",
+        "type": "function",
+        "function": {
+          "name": "load_memories",
+          "arguments": "{}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_gj6F1t5b91orkofj8mAS413B",
+    "content": "[]"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_cWOlVavy4bRwYwYG5zTac6FB",
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "arguments": "{\"path\":\".\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_cWOlVavy4bRwYwYG5zTac6FB",
+    "content": "['[DIR] .memory', '     LICENSE', '[DIR] projects', '     README.md', '     .gitignore', '[DIR] .git', '[DIR] .vscode']"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_p6nMXPOtoyCta8biPRSiFSue",
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "arguments": "{\"path\":\"b.txt\",\"content\":\"\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_p6nMXPOtoyCta8biPRSiFSue",
+    "content": "Successfully wrote to 'b.txt'"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_cCVwUomKzcPkEMw7JfFegt2i",
+        "type": "function",
+        "function": {
+          "name": "submit_final_response",
+          "arguments": "{\"message\":\"A new file named 'b.txt' has been created in the current directory.\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_cCVwUomKzcPkEMw7JfFegt2i",
+    "content": "None"
+  },
+  {
+    "role": "user",
+    "content": "print context of a.txt"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_ldF7RBPQoRhKWeE4jAvEG6AO",
+        "type": "function",
+        "function": {
+          "name": "load_memories",
+          "arguments": "{}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_ldF7RBPQoRhKWeE4jAvEG6AO",
+    "content": "[]"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_TYLEjZIm6QEg9er3xZbaYcyp",
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "arguments": "{\"path\":\".\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_TYLEjZIm6QEg9er3xZbaYcyp",
+    "content": "['[DIR] .memory', '     LICENSE', '[DIR] projects', '     README.md', '     b.txt', '     .gitignore', '[DIR] .git', '[DIR] .vscode']"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_e9hRm629uH395PSwwL1eomRo",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"path\":\"a.txt\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_e9hRm629uH395PSwwL1eomRo",
+    "content": "Error: File 'a.txt' not found"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_4gzFLEXWUCRJAlgwonogNdKo",
+        "type": "function",
+        "function": {
+          "name": "ask_for_clarification",
+          "arguments": "{\"message\":\"The file 'a.txt' does not exist in the current directory. Would you like to create it or specify another file?\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_4gzFLEXWUCRJAlgwonogNdKo",
+    "content": "no"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_mBE2ulIuDGecl5uiaTIT3ndj",
+        "type": "function",
+        "function": {
+          "name": "submit_final_response",
+          "arguments": "{\"message\":\"No action will be taken since 'a.txt' does not exist and you do not wish to proceed further.\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_mBE2ulIuDGecl5uiaTIT3ndj",
+    "content": "None"
+  },
+  {
+    "role": "user",
+    "content": "read file a.txt"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_VFs78Zf0bIDXqlgjeC2BuAuj",
+        "type": "function",
+        "function": {
+          "name": "load_memories",
+          "arguments": "{}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_VFs78Zf0bIDXqlgjeC2BuAuj",
+    "content": "[]"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_aNKqSZCGDDlk8JAwWmm351fE",
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "arguments": "{\"path\":\".\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_aNKqSZCGDDlk8JAwWmm351fE",
+    "content": "['[DIR] .memory', '     LICENSE', '[DIR] projects', '     README.md', '     b.txt', '     .gitignore', '[DIR] .git', '[DIR] .vscode']"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_GSDvLtjWbOXHUli4LspzSPSS",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"path\":\"a.txt\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_GSDvLtjWbOXHUli4LspzSPSS",
+    "content": "Error: File 'a.txt' not found"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_ltWI366YqQLRenwu5iLeFTUe",
+        "type": "function",
+        "function": {
+          "name": "submit_final_response",
+          "arguments": "{\"message\":\"The file 'a.txt' does not exist in the current directory. Please specify another file or let me know if you would like to create it.\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_ltWI366YqQLRenwu5iLeFTUe",
+    "content": "None"
+  },
+  {
+    "role": "user",
+    "content": "find a.txt"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_erQQkTbWW8t4ARjOwD9jx8jN",
+        "type": "function",
+        "function": {
+          "name": "load_memories",
+          "arguments": "{}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_erQQkTbWW8t4ARjOwD9jx8jN",
+    "content": "[]"
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_0f6spTvt7azckwfgikVJUj3g",
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "arguments": "{\"path\":\".\"}"
+        }
+      }
+    ]
+  }
+]
